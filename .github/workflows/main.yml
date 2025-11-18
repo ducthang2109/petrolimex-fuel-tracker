@@ -1,0 +1,35 @@
+name: Petrolimex Fuel Price Auto Update
+
+on:
+  schedule:
+    - cron: "10 15 * * *"   # chạy mỗi ngày lúc 15:10
+  workflow_dispatch:
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull repository
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas beautifulsoup4 requests lxml
+
+      - name: Run Python script
+        run: |
+          python petrolimex_price_crawler.py
+
+      - name: Commit updated CSV
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add petrolimex_price_history.csv
+          git commit -m "Updated CSV" || echo "No changes"
+          git push
